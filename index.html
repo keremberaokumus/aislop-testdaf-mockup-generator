@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TestDaF Studio — Prüfungs- & Wortschatztrainer</title>
+  <meta name="theme-color" content="#1e3a8a" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./styles/base.css" />
+  <link rel="stylesheet" href="./styles/exam.css" />
+  <link rel="stylesheet" href="./styles/print.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">TD</div>
+        <div>
+          <h1 class="brand-title">TestDaF Studio</h1>
+          <div class="brand-sub">Modulare Prüfungs- & Wortschatzplattform</div>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Hauptnavigation">
+        <button type="button" class="nav-tab active" data-tab="generator">Generator</button>
+        <button type="button" class="nav-tab" data-tab="exam">Prüfung</button>
+        <button type="button" class="nav-tab" data-tab="wortschatz">
+          Wortschatz <span class="badge-pill" id="nav-vocab-count">16</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="history">Verlauf & Sync</button>
+        <button type="button" class="nav-tab" data-tab="roadmap">Weitere Teile</button>
+      </nav>
+
+      <div class="account-area">
+        <span class="sync-pill" id="sync-status-pill">
+          <span class="sync-dot"></span>
+          <span id="sync-status-text">Lokal</span>
+        </span>
+        <button type="button" class="btn btn-secondary btn-sm" id="account-trigger-btn">Anmelden / Sync</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- TAB 1: GENERATOR -->
+    <section id="view-generator" class="view-section active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">1. Gemini API & Modell-Konfiguration</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="test-api-btn">API testen</button>
+        </div>
+        <div class="grid-2">
+          <div class="field-group">
+            <label class="field-label" for="api-key-input">Google Gemini API-Key (lokal gespeichert)</label>
+            <input type="password" id="api-key-input" class="input" placeholder="AIzaSy..." autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="model-select">Primäres Modell (inkl. 503/429 Auto-Fallback)</label>
+            <select id="model-select" class="select"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">2. Neuen Leseverstehen-Modelltest generieren</h2>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" data-demo="lesetext1">Demo LT 1</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-demo="lesetext2">Demo LT 2</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-demo="lesetext3">Demo LT 3</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:1rem;">
+          <div class="field-group">
+            <label class="field-label" for="mode-select">Prüfungsteil</label>
+            <select id="mode-select" class="select">
+              <option value="lesetext1">Lesetext 1 (Hochschulalltag · 10 Fragen · 20 Min.)</option>
+              <option value="lesetext2" selected>Lesetext 2 (Wissenschaftsjournalismus · 10 Fragen · 20 Min.)</option>
+              <option value="lesetext3">Lesetext 3 (Wissenschaftlicher Fachtext · 10 Fragen · 20 Min.)</option>
+              <option value="full">Kompletter Modelltest (Aufgaben 1–30 · Parallel · 60 Min.)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="topic-select">Themen-Preset</label>
+            <select id="topic-select" class="select"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="custom-topic-input">Oder eigenes Thema (optional)</label>
+            <input type="text" id="custom-topic-input" class="input" placeholder="z. B. Quantencomputer, Mikroplastik..." />
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="generate-exam-btn">Modelltest jetzt generieren</button>
+      </div>
+
+      <div class="console-box">
+        <div class="console-header">
+          <div class="console-status">
+            <span>●</span>
+            <span id="ai-console-status">Bereit (Warte auf Anfrage)</span>
+          </div>
+          <div class="btn-row">
+            <span id="ai-console-timer" style="color:#94a3b8;">0.0s</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="inspect-json-btn">Raw JSON</button>
+          </div>
+        </div>
+        <div class="console-logs" id="ai-console-logs">
+          <div class="log-line log-info"><span class="log-ts">[System]</span> Modulare TestDaF Studio Engine geladen.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRÜFUNG -->
+    <section id="view-exam" class="view-section">
+      <div id="exam-view-container"></div>
+    </section>
+
+    <!-- TAB 3: WORTSCHATZ -->
+    <section id="view-wortschatz" class="view-section">
+      <div id="wortschatz-view-container"></div>
+    </section>
+
+    <!-- TAB 4: VERLAUF & SYNC -->
+    <section id="view-history" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Prüfungsverlauf & Backup</h2>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="export-backup-btn">JSON-Backup speichern</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              Backup laden <input type="file" id="import-backup-input" accept=".json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+        <div id="history-list-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: WEITERE TEILE -->
+    <section id="view-roadmap" class="view-section">
+      <div id="roadmap-view-container"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="mobile-nav-btn active" data-tab="generator">⚡<span>Generator</span></button>
+    <button type="button" class="mobile-nav-btn" data-tab="exam">📖<span>Prüfung</span></button>
+    <button type="button" class="mobile-nav-btn" data-tab="wortschatz">🧠<span>Wortschatz</span></button>
+    <button type="button" class="mobile-nav-btn" data-tab="history">☁️<span>Verlauf</span></button>
+  </nav>
+
+  <!-- Auth & Cloud-Sync Modal -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title">Konto & Cloud-Synchronisation</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal>✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0;">
+        Melde dich an, um Prüfungsverlauf, SM-2-Karten und Clozemaster-XP automatisch zwischen PC und Smartphone zu synchronisieren.
+      </p>
+      <div class="btn-row" style="margin-bottom:1rem;">
+        <button type="button" class="btn btn-primary" id="google-login-btn" style="width:100%;">Mit Google anmelden</button>
+      </div>
+      <div class="field-group" style="margin-bottom:0.6rem;">
+        <label class="field-label" for="auth-email">E-Mail-Adresse</label>
+        <input type="email" id="auth-email" class="input" placeholder="name@beispiel.de" />
+      </div>
+      <div class="field-group" style="margin-bottom:0.85rem;">
+        <label class="field-label" for="auth-pass">Passwort</label>
+        <input type="password" id="auth-pass" class="input" placeholder="••••••••" />
+      </div>
+      <div class="btn-row" style="margin-bottom:1rem;">
+        <button type="button" class="btn btn-primary btn-sm" id="email-login-btn">Anmelden</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="email-register-btn">Registrieren</button>
+        <button type="button" class="btn btn-danger btn-sm" id="logout-btn">Abmelden</button>
+      </div>
+
+      <details style="border-top:1px solid var(--border); padding-top:0.75rem;">
+        <summary style="cursor:pointer; font-weight:600; font-size:0.84rem; color:var(--primary);">
+          Eigene Firebase-Konfiguration (für GitHub Pages)
+        </summary>
+        <p style="font-size:0.78rem; color:var(--text-muted);">
+          Füge dein Firebase Web-Config-JSON ein und füge <code>&lt;dein-name&gt;.github.io</code> in der Firebase Console unter <em>Authentication → Settings → Authorized domains</em> hinzu:
+        </p>
+        <textarea id="fb-config-textarea" class="textarea" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+        <button type="button" class="btn btn-secondary btn-sm" id="save-fb-config-btn" style="margin-top:0.5rem;">Konfiguration speichern</button>
+      </details>
+    </div>
+  </div>
+
+  <!-- Raw JSON Inspector Modal -->
+  <div class="modal-backdrop" id="raw-json-modal">
+    <div class="modal-card modal-wide">
+      <div class="card-header">
+        <h3 class="card-title">Gemini API Raw JSON Antwort</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal>✕</button>
+      </div>
+      <pre id="raw-json-pre" style="background:#0f172a; color:#e2e8f0; padding:1rem; border-radius:8px; overflow:auto; max-height:65vh; font-size:0.78rem;"></pre>
+    </div>
+  </div>
+
+  <!-- 2-Page Print Preview Modal -->
+  <div class="modal-backdrop" id="print-preview-modal">
+    <div class="modal-card modal-wide">
+      <div class="card-header">
+        <h3 class="card-title">2-Seiten A4 Druckvorschau</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal>✕</button>
+      </div>
+      <div id="print-preview-body" style="max-height:72vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Dedicated A4 Print Container -->
+  <div id="print-root"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
