@@ -1,0 +1,117 @@
+#print-root {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 10mm 11mm;
+}
+
+@media print {
+  body > *:not(#print-root) {
+    display: none !important;
+  }
+
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #print-root {
+    display: block !important;
+    width: 100%;
+  }
+
+  .print-sheet {
+    width: 100%;
+    height: 274mm;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  .print-sheet:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .print-sheet-inner {
+    transform-origin: top left;
+    width: 100%;
+  }
+
+  .print-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1.5px solid #000;
+    padding-bottom: 3px;
+    margin-bottom: 6px;
+    font-size: 9pt;
+    font-weight: 700;
+  }
+
+  .print-two-col {
+    column-count: 2;
+    column-gap: 14px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 9.2pt;
+    line-height: 1.36;
+    text-align: justify;
+  }
+
+  .print-two-col p {
+    margin: 0 0 5px;
+  }
+
+  .print-lt1-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 8.6pt;
+    line-height: 1.3;
+  }
+
+  .print-lt1-box {
+    border: 1px solid #333;
+    padding: 5px 7px;
+    border-radius: 3px;
+  }
+
+  .print-q-list {
+    font-size: 8.8pt;
+    line-height: 1.32;
+  }
+
+  .print-q-item {
+    margin-bottom: 5px;
+    padding-bottom: 4px;
+    border-bottom: 0.5px dotted #999;
+  }
+
+  .print-bubble-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 8pt;
+  }
+
+  .print-bubble-table th,
+  .print-bubble-table td {
+    border: 1px solid #000;
+    padding: 2px 4px;
+    text-align: center;
+  }
+
+  .print-key-footer {
+    margin-top: 6px;
+    padding-top: 4px;
+    border-top: 1px solid #000;
+    font-size: 8pt;
+    font-family: monospace;
+  }
+}
